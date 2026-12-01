@@ -7,3 +7,7 @@ scripts/generate-*.mjs
 # No release metadata: the update check then stops before any cache write or
 # fetch, so the tarball never calls upstream or suggests reinstalling from it.
 skill-release.json
+# Architecture Diagnosis (upstream 3.3) is an opt-in local server that posts to
+# GitHub and ships a browser overlay; the consumer tarball only renders. Every
+# import of it is a guarded dynamic one, so finalize still delivers without it.
+modules/

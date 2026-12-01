@@ -15,6 +15,7 @@ const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], {
 test('the tarball leaves out release metadata, demo pages and contributor files', () => {
   assert.ok(!packed.includes('skill-release.json'));
   assert.deepEqual(packed.filter((p) => /^examples\/.*\.html$|^test\/|^scripts\/generate-/.test(p)), []);
+  assert.deepEqual(packed.filter((p) => /^modules\//.test(p)), [], 'the Diagnosis server must stay out of the runtime');
   for (const required of ['bin/archify.mjs', 'lib/render.mjs', 'SKILL.md', 'assets/template.html']) {
     assert.ok(packed.includes(required), `${required} must ship`);
   }
