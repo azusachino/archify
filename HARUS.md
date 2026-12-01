@@ -38,8 +38,13 @@ git fetch upstream --tags
 git log --oneline main..upstream/main -- archify   # what would change in the package
 git switch -c sync/upstream-main-<YYYYMMDD> main
 git merge upstream/main                            # resolve conflicts in the patch files above
-cd archify && npm ci && timeout 900 npm test && node --test test/harus-*.test.mjs
+npx -y pnpm@12.21.0 install --frozen-lockfile      # pnpm is the workspace's manager and corepack is not installed
+npx -y pnpm@12.21.0 run test                       # 19 core smoke tests
+timeout 900 node --test archify/test/harus-runtime.test.mjs archify/test/harus-render.test.mjs
+npx -y pnpm@12.21.0 run test:generated             # viewer, brand marks, validators, golden example
 ```
+
+`npm test` inside `archify/` proxies to the root `pnpm` script, so it fails on a machine without pnpm.
 
 Then open a PR into this fork's `main` (`--repo azusachino/archify`; the default target is upstream) and merge it. Then cut a personal release and move each consumer to its tarball.
 
