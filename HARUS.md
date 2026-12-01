@@ -9,7 +9,7 @@ Patches only add files; no upstream file is edited, so syncs cannot conflict.
 | Patch | Files | Why |
 | --- | --- | --- |
 | Importable render API | `archify/lib/render.mjs`, `archify/test/harus-render.test.mjs` | `renderHtml(type, diagram, { quality, repoRoot })` returns standalone HTML, so a docs build can render committed JSON. It runs the unmodified upstream renderer in a child process. |
-| Release tarball | `archify/.npmignore` | Keeps demo pages, tests, generators and `skill-release.json` out of the `npm pack` tarball consumers install. Without the release metadata the update check stops before any cache write or fetch. |
+| Release tarball | `archify/.npmignore` | Keeps demo pages, tests, generators, `skill-release.json` and the upstream Diagnosis server (`archify/modules/`, an opt-in local server that posts to GitHub and ships a browser overlay) out of the `npm pack` tarball consumers install. Without the release metadata the update check stops before any cache write or fetch. Upstream imports `modules/` only through guarded dynamic imports, so `finalize` still delivers and just drops its Diagnosis offer. |
 | Runtime contract test | `archify/test/harus-runtime.test.mjs` | Fails when a sync ships the release metadata again or adds a network call to the shipped code. |
 | These notes | `HARUS.md` | Patch list and sync procedure. |
 
@@ -23,6 +23,11 @@ Deliberately not patched, handled by the workstation instead:
 For the workstation, the blog and Apricot, the release tarball is a render runtime and nothing else. It turns diagram JSON into standalone HTML and checks that HTML locally (schema validation, layout gates, a headless browser check). It never reaches the network, never writes outside the input and output paths it is given and the system temp directory, and never opens an application unless a person passes `--open`. Its update notices and install instructions do not apply here: consumers move between releases by changing the pinned URL.
 
 Run `node --test test/harus-runtime.test.mjs test/harus-render.test.mjs` in `archify/` before every release; the first enforces this contract.
+
+## Sync history
+
+- **2026-12-01** — upstream `main` `f52dc3178` (`v3.3.3`). No conflicts; the patches only add files. Upstream 3.3 arrived with `archify/modules/code-analysis`, which put `fetch` back into the packed set, so `.npmignore` and the runtime test gained the `modules/` exclusion; the tarball is 1.75 MB packed / 7.5 MB unpacked with the update check as the only network caller. `pnpm run test` 19/19, the two harus contract tests 16/16, `test:generated` clean, and `finalize` passed all four gates on a KB playbook diagram from an extracted tarball.
+- **2026-11-20** — upstream `main` `44781293f` (`v3.2.0`). No conflicts; first sync from `main` and the first `harus-` release tag.
 
 ## Upstream sync
 
